@@ -87,6 +87,14 @@ class PDFImageRemover(QMainWindow):
         self.open_action.setShortcut(QKeySequence.StandardKey.Open)
         self.open_action.triggered.connect(self.upload_pdf)
 
+        self.remove_action = QAction("Delete", self)
+        self.remove_action.setShortcut(QKeySequence.StandardKey.Delete)
+        self.remove_action.setShortcutContext(Qt.ShortcutContext.WindowShortcut)
+        self.remove_action.triggered.connect(self.remove_object)
+        self.remove_action.setEnabled(False)
+        self.remove_action.changed.connect(self._sync_remove_button)
+        self.addAction(self.remove_action)
+
         self.save_action = QAction(
             style.standardIcon(QStyle.StandardPixmap.SP_DialogSaveButton),
             "Save File",
@@ -229,9 +237,9 @@ class PDFImageRemover(QMainWindow):
         self.objects_tree.header().setSectionResizeMode(1, QHeaderView.ResizeMode.Stretch)
         self.objects_tree.currentItemChanged.connect(self.on_object_select)
         objects_layout.addWidget(self.objects_tree)
-        self.remove_button = QPushButton("Remove Selected Object")
-        self.remove_button.setEnabled(False)
-        self.remove_button.clicked.connect(self.remove_object)
+        self.remove_button = QPushButton("Delete")
+        self.remove_button.setEnabled(self.remove_action.isEnabled())
+        self.remove_button.clicked.connect(lambda: self.remove_action.trigger())
         objects_layout.addWidget(self.remove_button)
         side_layout.addWidget(objects_group, 1)
         splitter.addWidget(side_panel)
@@ -291,7 +299,7 @@ class PDFImageRemover(QMainWindow):
 
         self.objects_tree.clear()
         self.page_objects = []
-        self.remove_button.setEnabled(False)
+        self.remove_action.setEnabled(False)
         self.highlight_rect_item = None
 
         page = self.doc.load_page(self.current_page_num)
@@ -387,7 +395,7 @@ class PDFImageRemover(QMainWindow):
 
     def on_object_select(self, current, previous=None):
         if not current:
-            self.remove_button.setEnabled(False)
+            self.remove_action.setEnabled(False)
             return
 
         object_index = current.data(0, Qt.ItemDataRole.UserRole)
@@ -412,7 +420,11 @@ class PDFImageRemover(QMainWindow):
         self.highlight_rect_item.setPen(QPen(highlight_color, 2))
         self.highlight_rect_item.setZValue(1)
         self.scene.addItem(self.highlight_rect_item)
-        self.remove_button.setEnabled(obj.get("type") in {"image", "text", "vector"})
+        self.remove_action.setEnabled(obj.get("type") in {"image", "text", "vector"})
+
+    def _sync_remove_button(self):
+        if hasattr(self, "remove_button"):
+            self.remove_button.setEnabled(self.remove_action.isEnabled())
 
     def remove_object(self):
         item = self.objects_tree.currentItem()

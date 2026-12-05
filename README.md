@@ -80,7 +80,7 @@ Two powerful removal modes:
 3. **Zoom**: Use the zoom slider to zoom in/out, click and drag to pan when zoomed
 4. **Configure Removal**: Set removal options (all pages vs current page, text removal mode)
 5. **Select Objects**: Click on any object in the list to highlight it on the page
-6. **Remove**: Click "Remove Selected Object" to remove based on your settings
+6. **Remove**: Select an object, then click "Delete" below the object list or press `Delete`
 7. **Save**: Click "Save File" to replace the loaded PDF; its original is backed up as `*.original.pdf`
 
 ### Example Use Cases
